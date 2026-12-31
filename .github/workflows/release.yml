@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  pack-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build (warnings as errors)
+        run: dotnet build Veiled.Net.sln -c Release -warnaserror
+
+      - name: Pack NuGet packages
+        run: |
+          dotnet pack src/Veiled.Net/Veiled.Net.csproj -c Release --no-build -o ./nupkgs
+          dotnet pack compat/Veiled.Net.DiscordCompat/Veiled.Net.DiscordCompat.csproj -c Release --no-build -o ./nupkgs
+
+      - name: Push to NuGet (if NUGET_API_KEY is configured)
+        if: ${{ secrets.NUGET_API_KEY != '' }}
+        run: dotnet nuget push "./nupkgs/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./nupkgs/*.nupkg
+          generate_release_notes: true

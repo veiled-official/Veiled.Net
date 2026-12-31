@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Veiled.Net
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Restore dependencies
+        run: dotnet restore Veiled.Net.sln
+
+      - name: Build (warnings as errors)
+        run: dotnet build Veiled.Net.sln --no-restore -c Release -warnaserror
+
+      - name: Run unit & compat tests
+        run: dotnet test Veiled.Net.sln --no-build -c Release --filter "FullyQualifiedName!~ConformanceTests"

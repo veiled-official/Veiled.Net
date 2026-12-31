@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veiled.Net — Official .NET 8 SDK Guide</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #7c3aed;
+      --accent-soft: #a78bfa;
+      --code-bg: #0b0f14;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at top, rgba(124, 58, 237, 0.2), transparent 60%);
+    }
+    header h1 { margin: 0 0 0.5rem; font-size: 2.25rem; }
+    header p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem 4rem; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 { margin-top: 0; color: var(--accent-soft); }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(124, 58, 237, 0.2);
+      color: var(--accent-soft);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      margin-bottom: 0.75rem;
+    }
+    footer { text-align: center; color: var(--muted); padding: 2rem 1rem; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">.NET 8 &bull; Bot API v10 &bull; zlib-stream</div>
+    <h1>Veiled.Net</h1>
+    <p>Official C# / .NET 8 SDK &amp; Zero-Code-Change Discord.Net Compat Adapter for Veiled</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Install</h2>
+      <pre><code>dotnet add package Veiled.Net
+dotnet add package Veiled.Net.DiscordCompat</code></pre>
+    </section>
+
+    <section>
+      <h2>2. REST v10 Client</h2>
+      <p>Automatic <code>429 Retry-After</code> backoff, <code>X-Audit-Log-Reason</code> headers, multipart uploads, polls, soundboard, AutoMod, webhooks, stages, and entitlements.</p>
+      <pre><code>using Veiled.Net;
+
+using var rest = new VeiledRestClient(token);
+using var me = await rest.GetCurrentUserAsync();
+using var msg = await rest.CreateMessageAsync("400001", new { content = "Hello Veiled!" });
+using var sound = await rest.CreateGuildSoundboardSoundAsync("200001", "airhorn", dataUri, volume: 0.75);</code></pre>
+    </section>
+
+    <section>
+      <h2>3. Raw Gateway v10 (zlib-stream)</h2>
+      <pre><code>await using var gateway = new VeiledGatewayClient(token, intents: 513);
+gateway.OnReady += data =&gt;
+{
+    Console.WriteLine($"Connected! Session: {data.GetProperty("session_id").GetString()}");
+    return Task.CompletedTask;
+};
+await gateway.ConnectAsync();</code></pre>
+    </section>
+
+    <section>
+      <h2>4. Zero-Code-Change Discord.Net Migration</h2>
+      <p>Attach <code>VeiledDiscordHttpHandler</code> to redirect <code>discord.com/api/v10</code> requests to <code>api.veiled.lol/api/v10</code> automatically.</p>
+      <pre><code>using Veiled.Net.DiscordCompat;
+
+using var http = VeiledDiscordCompat.CreateHttpClient();
+var gatewayUrl = VeiledDiscordCompat.GetGatewayUrl();</code></pre>
+    </section>
+
+    <section>
+      <h2>5. Ed25519 Interaction Verification</h2>
+      <pre><code>bool isValid = VeiledInteractionVerifier.Verify(
+    publicKeyHex,
+    request.Headers[VeiledInteractionVerifier.SignatureHeader]!,
+    request.Headers[VeiledInteractionVerifier.TimestampHeader]!,
+    rawBodyBytes);</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    Veiled.Net &bull; MIT License &bull; <code>https://api.veiled.lol/api/v10</code>
+  </footer>
+</body>
+</html>
