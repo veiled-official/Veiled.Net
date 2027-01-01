@@ -42,10 +42,13 @@ jobs:
         run: |
           (cd nupkgs && sha256sum *.nupkg *.snupkg > SHA256SUMS.txt)
 
-      - name: Push to NuGet (if NUGET_API_KEY is configured)
+      - name: Require NuGet API key
         env:
           NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        if: ${{ env.NUGET_API_KEY != '' }}
+        run: test -n "$NUGET_API_KEY" || { echo 'NUGET_API_KEY is required' >&2; exit 1; }
+      - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
         run: dotnet nuget push "./nupkgs/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Create GitHub Release
