@@ -23,10 +23,17 @@ jobs:
       - name: Build (warnings as errors)
         run: dotnet build Veiled.Net.sln -c Release -warnaserror
 
+      - name: Run unit & compat tests
+        run: dotnet test Veiled.Net.sln --no-build -c Release --filter "FullyQualifiedName!~ConformanceTests"
+
       - name: Pack NuGet packages
         run: |
           dotnet pack src/Veiled.Net/Veiled.Net.csproj -c Release --no-build -o ./nupkgs
           dotnet pack compat/Veiled.Net.DiscordCompat/Veiled.Net.DiscordCompat.csproj -c Release --no-build -o ./nupkgs
+
+      - name: Generate SHA-256 checksums
+        run: |
+          (cd nupkgs && sha256sum *.nupkg *.snupkg > SHA256SUMS.txt)
 
       - name: Push to NuGet (if NUGET_API_KEY is configured)
         env:
@@ -37,5 +44,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ./nupkgs/*.nupkg
+          files: |
+            ./nupkgs/*.nupkg
+            ./nupkgs/*.snupkg
+            ./nupkgs/SHA256SUMS.txt
           generate_release_notes: true
