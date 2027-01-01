@@ -72,7 +72,12 @@ public sealed partial class VeiledDiscordHttpHandler : DelegatingHandler
     {
         if (request.RequestUri is not null)
         {
-            request.RequestUri = RewriteUri(request.RequestUri);
+            var rewritten = RewriteUri(request.RequestUri);
+            if (!ReferenceEquals(rewritten, request.RequestUri))
+            {
+                request.RequestUri = rewritten;
+                request.Headers.Host = rewritten.IsDefaultPort ? rewritten.Host : $"{rewritten.Host}:{rewritten.Port}";
+            }
         }
 
         return base.SendAsync(request, cancellationToken);
