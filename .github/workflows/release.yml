@@ -29,8 +29,10 @@ jobs:
           dotnet pack compat/Veiled.Net.DiscordCompat/Veiled.Net.DiscordCompat.csproj -c Release --no-build -o ./nupkgs
 
       - name: Push to NuGet (if NUGET_API_KEY is configured)
-        if: ${{ secrets.NUGET_API_KEY != '' }}
-        run: dotnet nuget push "./nupkgs/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        if: ${{ env.NUGET_API_KEY != '' }}
+        run: dotnet nuget push "./nupkgs/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
