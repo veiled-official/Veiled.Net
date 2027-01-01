@@ -41,15 +41,16 @@ gateway.OnReady += data =>
 await gateway.ConnectAsync();
 ```
 
-### Zero-Code-Change Discord.Net Compatibility
+### Discord.Net Compatibility
 
 ```csharp
 using Veiled.Net.DiscordCompat;
 
-// Drop-in HttpClient that rewrites https://discord.com/api/v10/* -> https://api.veiled.lol/api/v10/*
 using var http = VeiledDiscordCompat.CreateHttpClient();
 var gatewayUrl = VeiledDiscordCompat.GetGatewayUrl();
 ```
+
+`Discord.Net`'s built-in `DefaultRestClient` is `internal`, so wiring `DiscordRestClient` or `DiscordSocketClient` to Veiled requires supplying a custom `Discord.Net.Rest.IRestClient` via `DiscordRestConfig.RestClientProvider` / `DiscordSocketConfig.RestClientProvider` backed by `VeiledDiscordCompat.CreateHttpClient(apiBase)`. If your Veiled bot token is shorter than Discord's 58-character validation check, pass `validateToken: false` to `LoginAsync(TokenType.Bot, token, validateToken: false)`.
 
 ### Verify HTTP Interactions (Ed25519)
 
