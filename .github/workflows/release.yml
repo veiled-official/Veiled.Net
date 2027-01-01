@@ -14,6 +14,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Verify release tag matches package version
+        run: |
+          version=$(python3 -c 'import xml.etree.ElementTree as E; a=E.parse("src/Veiled.Net/Veiled.Net.csproj").find(".//Version").text; b=E.parse("compat/Veiled.Net.DiscordCompat/Veiled.Net.DiscordCompat.csproj").find(".//Version").text; assert a == b, "NuGet package versions must match"; print(a)')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Release tag must match package version v$version" >&2
+            exit 1
+          fi
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
