@@ -11,7 +11,12 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/veiled-official/Veiled.Net</RepositoryUrl>
     <PackageTags>veiled;discord.net;compat;migration</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Veiled.Net\Veiled.Net.csproj" />
