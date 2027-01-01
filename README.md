@@ -10,6 +10,17 @@ Official **.NET 8** SDK and zero-code-change **Discord.Net** compatibility adapt
 - **Ed25519 Interaction Verification (`VeiledInteractionVerifier`)**: Pure managed RFC 8032 Ed25519 verifier for `X-Signature-Ed25519` and `X-Signature-Timestamp`.
 - **Zero-Code-Change Discord.Net Compat (`Veiled.Net.DiscordCompat`)**: `VeiledDiscordHttpHandler` (`DelegatingHandler`) transparently rewrites `discord.com/api/v10` (and `discordapp.com`, `ptb`, `canary`, `cdn.discordapp.com`) to `api.veiled.lol/api/v10`.
 
+## Installation
+
+Once published to NuGet, install the core SDK and optional Discord.Net compatibility package via the .NET CLI:
+
+```bash
+dotnet add package Veiled.Net
+dotnet add package Veiled.Net.DiscordCompat
+```
+
+You can also download `.nupkg` / `.snupkg` packages (with `SHA256SUMS.txt`) directly from [GitHub Releases](https://github.com/veiled-official/Veiled.Net/releases) and reference them via a local NuGet source.
+
 ## Quick Start
 
 ### REST + Gateway
@@ -62,9 +73,11 @@ Veiled.Net.sln
 ## Building & Testing
 
 ```bash
-dotnet build Veiled.Net.sln -warnaserror
-dotnet test Veiled.Net.sln
+dotnet build Veiled.Net.sln -c Release -warnaserror
+dotnet test Veiled.Net.sln --no-build -c Release --filter "FullyQualifiedName!~ConformanceTests"
 ```
+
+Use `--filter "FullyQualifiedName!~ConformanceTests"` for standalone unit and compatibility tests (excluding live conformance tests that require a running Veiled backend).
 
 ## License
 
